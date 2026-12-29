@@ -1,0 +1,116 @@
+{
+  "leaderboard": [
+    {
+      "id": "init-1",
+      "playerName": "Kryptos_Ace",
+      "mode": "4",
+      "codeLength": 4,
+      "attempts": 3,
+      "maxAttempts": 10,
+      "timeSeconds": 42,
+      "timestamp": 1793437739534,
+      "dateStr": "2026-10-31",
+      "won": true
+    },
+    {
+      "id": "init-2",
+      "playerName": "Ada_L",
+      "mode": "4",
+      "codeLength": 4,
+      "attempts": 4,
+      "maxAttempts": 10,
+      "timeSeconds": 58,
+      "timestamp": 1793423339534,
+      "dateStr": "2026-10-31",
+      "won": true
+    },
+    {
+      "id": "init-3",
+      "playerName": "DeduktionMeister",
+      "mode": "4",
+      "codeLength": 4,
+      "attempts": 5,
+      "maxAttempts": 10,
+      "timeSeconds": 74,
+      "timestamp": 1793408939534,
+      "dateStr": "2026-10-31",
+      "won": true
+    },
+    {
+      "id": "init-4",
+      "playerName": "CipherHawk",
+      "mode": "5",
+      "codeLength": 5,
+      "attempts": 5,
+      "maxAttempts": 12,
+      "timeSeconds": 95,
+      "timestamp": 1793434139534,
+      "dateStr": "2026-10-31",
+      "won": true
+    },
+    {
+      "id": "init-5",
+      "playerName": "NexusBreaker",
+      "mode": "5",
+      "codeLength": 5,
+      "attempts": 6,
+      "maxAttempts": 12,
+      "timeSeconds": 112,
+      "timestamp": 1793398139534,
+      "dateStr": "2026-10-31",
+      "won": true
+    },
+    {
+      "id": "init-6",
+      "playerName": "EnigmaPro",
+      "mode": "6",
+      "codeLength": 6,
+      "attempts": 7,
+      "maxAttempts": 14,
+      "timeSeconds": 168,
+      "timestamp": 1793444939534,
+      "dateStr": "2026-10-31",
+      "won": true
+    },
+    {
+      "id": "init-7",
+      "playerName": "QuantumMind",
+      "mode": "6",
+      "codeLength": 6,
+      "attempts": 8,
+      "maxAttempts": 14,
+      "timeSeconds": 210,
+      "timestamp": 1793426939534,
+      "dateStr": "2026-10-31",
+      "won": true
+    },
+    {
+      "id": "init-8",
+      "playerName": "DailyCracker",
+      "mode": "daily",
+      "codeLength": 5,
+      "attempts": 4,
+      "maxAttempts": 12,
+      "timeSeconds": 88,
+      "timestamp": 1793441339534,
+      "dateStr": "2026-10-31",
+      "dailyDate": "2026-10-31",
+      "won": true
+    },
+    {
+      "id": "init-9",
+      "playerName": "Zahlenfuchs",
+      "mode": "daily",
+      "codeLength": 5,
+      "attempts": 6,
+      "maxAttempts": 12,
+      "timeSeconds": 134,
+      "timestamp": 1793430539534,
+      "dateStr": "2026-10-31",
+      "dailyDate": "2026-10-31",
+      "won": true
+    }
+  ],
+  "totalGames": 428,
+  "totalWins": 312
+}

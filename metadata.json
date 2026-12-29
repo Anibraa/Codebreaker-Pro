@@ -1,0 +1,6 @@
+{
+  "name": "Codebreaker Pro",
+  "description": "Das knackige Einzelspieler-Zahlenrätsel: Knacke den geheimen 4-stelligen Code aus verschiedenen Ziffern (0–9) in maximal 10 Versuchen – optimiert für Smartphone, Tablet und Desktop im Vollbild.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
