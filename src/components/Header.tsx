@@ -31,11 +31,22 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </div>
 
-        {/* Actions Cluster */}
+        {/* Actions Cluster: Neustart & Vollbild klar getrennt und gut antippbar */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button
+            onClick={onNewGame}
+            title="Neues Spiel starten"
+            aria-label="Neues Spiel starten"
+            className="flex items-center gap-1 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg transition-all whitespace-nowrap shadow-sm active:scale-95"
+          >
+            <RotateCcw className="w-4 h-4 text-amber-400" />
+            <span className="hidden sm:inline">Neustart</span>
+          </button>
+
           <button
             onClick={onToggleSound}
             title={soundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
+            aria-label={soundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
             className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
           >
             {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
@@ -44,38 +55,31 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onOpenRules}
             title="Spielregeln & Anleitung"
+            aria-label="Spielregeln & Anleitung"
             className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
           >
             <HelpCircle className="w-4 h-4" />
           </button>
 
-          {/* Fullscreen Mode Button */}
+          {/* Fullscreen Mode Button - ganz rechts, getrennt von Neustart */}
           <button
             onClick={onToggleFullscreen}
             title={isFullscreen ? 'Vollbild beenden (Esc)' : 'Vollbild aktivieren'}
-            className={`p-1.5 sm:px-2 sm:py-1.5 rounded-lg transition-colors flex items-center gap-1 border ${
+            aria-label={isFullscreen ? 'Vollbild beenden' : 'Vollbild aktivieren'}
+            className={`p-2 sm:px-2.5 sm:py-1.5 rounded-lg transition-all flex items-center gap-1 border shadow-sm active:scale-95 ${
               isFullscreen
-                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-                : 'bg-slate-900 border-slate-700/80 text-slate-200 hover:text-white hover:bg-slate-800'
+                ? 'bg-emerald-950/90 border-emerald-500/60 text-emerald-300 hover:bg-emerald-900'
+                : 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300 hover:text-white hover:bg-emerald-900/80'
             }`}
           >
             {isFullscreen ? (
-              <Minimize2 className="w-4 h-4 text-emerald-400" />
+              <Minimize2 className="w-4 h-4 text-emerald-300" />
             ) : (
-              <Maximize2 className="w-4 h-4 text-emerald-400" />
+              <Maximize2 className="w-4 h-4 text-emerald-300" />
             )}
             <span className="hidden xl:inline text-xs font-semibold">
               {isFullscreen ? 'Normal' : 'Vollbild'}
             </span>
-          </button>
-
-          <button
-            onClick={onNewGame}
-            title="Neues Spiel starten"
-            className="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-semibold text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-all whitespace-nowrap shadow-sm"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden sm:inline">Neustart</span>
           </button>
         </div>
       </div>

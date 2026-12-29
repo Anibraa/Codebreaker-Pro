@@ -14,6 +14,7 @@ interface DigitKeyboardProps {
   disabled: boolean;
   currentGuess: (number | null)[];
   layout?: 'horizontal' | 'side-dock';
+  compactMobile?: boolean;
 }
 
 export const DigitKeyboard: React.FC<DigitKeyboardProps> = ({
@@ -27,6 +28,7 @@ export const DigitKeyboard: React.FC<DigitKeyboardProps> = ({
   disabled,
   currentGuess,
   layout = 'horizontal',
+  compactMobile = false,
 }) => {
   // Global physical keyboard support
   useEffect(() => {
@@ -72,11 +74,17 @@ export const DigitKeyboard: React.FC<DigitKeyboardProps> = ({
       className={
         isSideDock
           ? 'w-full flex flex-col gap-2 shrink-0 select-none'
-          : 'w-full max-w-4xl mx-auto flex flex-col gap-1.5 sm:gap-2 shrink-0 select-none'
+          : `w-full max-w-4xl mx-auto flex flex-col ${compactMobile ? 'gap-1 sm:gap-2' : 'gap-1.5 sm:gap-2'} shrink-0 select-none`
       }
     >
-      {/* 10 Digit Buttons (0 - 9): Auf Smartphone 2x5 (große Trefferfläche), ab Tablet 1x10 groß */}
-      <div className={isSideDock ? 'grid grid-cols-5 gap-1.5' : 'grid grid-cols-5 sm:grid-cols-10 gap-1.5 sm:gap-1.5 md:gap-2'}>
+      {/* 10 Digit Buttons (0 - 9): Auf Smartphone 2x5, im Mobil-Vollbild etwas kompakter zugunsten größerer Kombinations-Kästchen */}
+      <div
+        className={
+          isSideDock
+            ? 'grid grid-cols-5 gap-1.5'
+            : `grid grid-cols-5 sm:grid-cols-10 ${compactMobile ? 'gap-1 sm:gap-1.5 md:gap-2' : 'gap-1.5 sm:gap-1.5 md:gap-2'}`
+        }
+      >
         {Array.from({ length: 10 }).map((_, digit) => {
           const color = DIGIT_COLORS[digit];
           const mark = digitMarks[digit] || 'neutral';
@@ -97,6 +105,8 @@ export const DigitKeyboard: React.FC<DigitKeyboardProps> = ({
               className={`${
                 isSideDock
                   ? 'h-10 rounded-lg text-base font-extrabold'
+                  : compactMobile
+                  ? 'h-9 sm:h-12 md:h-13 lg:h-11 rounded-lg sm:rounded-xl text-base sm:text-lg md:text-xl lg:text-lg font-extrabold'
                   : 'h-11 sm:h-12 md:h-13 lg:h-11 rounded-lg sm:rounded-xl text-lg sm:text-lg md:text-xl lg:text-lg font-extrabold'
               } flex items-center justify-center font-mono transition-all relative select-none shadow-sm ${
                 disabled
@@ -163,14 +173,18 @@ export const DigitKeyboard: React.FC<DigitKeyboardProps> = ({
           </button>
         </div>
       ) : (
-        <div className="flex items-stretch gap-1.5 sm:gap-2.5">
+        <div className={`flex items-stretch ${compactMobile ? 'gap-1 sm:gap-2.5' : 'gap-1.5 sm:gap-2.5'}`}>
           <button
             onClick={onClear}
             disabled={disabled}
             title="Gesamte Zeile leeren"
-            className="flex-1 min-h-[42px] sm:min-h-[46px] md:min-h-[50px] py-2 sm:py-2.5 px-2.5 sm:px-4 rounded-lg sm:rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs sm:text-sm md:text-base transition-all flex items-center justify-center gap-1.5 sm:gap-2 disabled:opacity-40 active:scale-95 whitespace-nowrap"
+            className={`flex-1 ${
+              compactMobile
+                ? 'min-h-[36px] sm:min-h-[46px] md:min-h-[50px] py-1.5 sm:py-2.5'
+                : 'min-h-[42px] sm:min-h-[46px] md:min-h-[50px] py-2 sm:py-2.5'
+            } px-2 sm:px-4 rounded-lg sm:rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs sm:text-sm md:text-base transition-all flex items-center justify-center gap-1.5 sm:gap-2 disabled:opacity-40 active:scale-95 whitespace-nowrap`}
           >
-            <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-slate-300 shrink-0" />
+            <RotateCcw className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-slate-300 shrink-0" />
             <span>
               <span className="hidden sm:inline">Alles </span>
               <span className="sm:hidden">Leeren</span>
@@ -182,16 +196,24 @@ export const DigitKeyboard: React.FC<DigitKeyboardProps> = ({
             onClick={onDelete}
             disabled={disabled}
             title="Zuletzt eingegebene Ziffer löschen (Backspace)"
-            className="flex-1 min-h-[42px] sm:min-h-[46px] md:min-h-[50px] py-2 sm:py-2.5 px-2.5 sm:px-4 rounded-lg sm:rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs sm:text-sm md:text-base transition-all flex items-center justify-center gap-1.5 sm:gap-2 disabled:opacity-40 active:scale-95 whitespace-nowrap"
+            className={`flex-1 ${
+              compactMobile
+                ? 'min-h-[36px] sm:min-h-[46px] md:min-h-[50px] py-1.5 sm:py-2.5'
+                : 'min-h-[42px] sm:min-h-[46px] md:min-h-[50px] py-2 sm:py-2.5'
+            } px-2 sm:px-4 rounded-lg sm:rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs sm:text-sm md:text-base transition-all flex items-center justify-center gap-1.5 sm:gap-2 disabled:opacity-40 active:scale-95 whitespace-nowrap`}
           >
-            <Delete className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400 shrink-0" />
+            <Delete className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-rose-400 shrink-0" />
             <span>Löschen</span>
           </button>
 
           <button
             onClick={onSubmit}
             disabled={disabled || !isReadyToSubmit}
-            className={`flex-[1.7] sm:flex-[2] min-h-[42px] sm:min-h-[46px] md:min-h-[50px] py-2 sm:py-2.5 px-3 sm:px-5 rounded-lg sm:rounded-xl font-extrabold text-sm sm:text-base md:text-lg tracking-wide transition-all flex items-center justify-center gap-1.5 sm:gap-2 shadow-md whitespace-nowrap ${
+            className={`flex-[1.7] sm:flex-[2] ${
+              compactMobile
+                ? 'min-h-[36px] sm:min-h-[46px] md:min-h-[50px] py-1.5 sm:py-2.5'
+                : 'min-h-[42px] sm:min-h-[46px] md:min-h-[50px] py-2 sm:py-2.5'
+            } px-2.5 sm:px-5 rounded-lg sm:rounded-xl font-extrabold text-xs sm:text-base md:text-lg tracking-wide transition-all flex items-center justify-center gap-1.5 sm:gap-2 shadow-md whitespace-nowrap ${
               isReadyToSubmit && !disabled
                 ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 hover:brightness-110 active:scale-95 shadow-emerald-500/25 ring-1 ring-emerald-400/60'
                 : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed opacity-50'

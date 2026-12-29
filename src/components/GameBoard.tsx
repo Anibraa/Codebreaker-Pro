@@ -1,7 +1,7 @@
 import React from 'react';
 import { GameMode, GameStatus, GuessAttempt } from '../types/game';
-import { DIGIT_COLORS, formatTime } from '../utils/gameLogic';
-import { Lock, Unlock, Clock, Sparkles, Minimize2, RotateCcw } from 'lucide-react';
+import { DIGIT_COLORS } from '../utils/gameLogic';
+import { Lock, Unlock, Sparkles, Minimize2, RotateCcw } from 'lucide-react';
 
 interface GameBoardProps {
   mode: GameMode;
@@ -13,7 +13,6 @@ interface GameBoardProps {
   currentSlotIndex: number;
   onSelectSlot: (index: number) => void;
   status: GameStatus;
-  elapsedSeconds: number;
   isDaily?: boolean;
   compactLandscape?: boolean;
   isFullscreen?: boolean;
@@ -30,7 +29,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   currentSlotIndex,
   onSelectSlot,
   status,
-  elapsedSeconds,
   isDaily = false,
   compactLandscape = false,
   isFullscreen = false,
@@ -38,21 +36,24 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   onNewGame,
 }) => {
   const isFinished = status !== 'PLAYING';
-  const remainingAttempts = Math.max(0, maxAttempts - guesses.length);
 
   return (
     <div className="w-full h-full flex flex-col gap-1 min-h-0 select-none overflow-hidden">
       {/* Top Vault & Status Bar - In mobile landscape ausgeblendet (dort im rechten Side-Dock) */}
       {!compactLandscape && (
         <div className="bg-slate-900/90 border border-slate-800 rounded-lg sm:rounded-xl px-2 sm:px-3 py-0.5 sm:py-1 shadow-md backdrop-blur-sm shrink-0 grid grid-cols-[1fr_auto_1fr] items-center gap-1 sm:gap-2 overflow-hidden">
-          {/* Left: Mode & Timer info */}
-          <div className="min-w-0 flex items-center justify-start gap-2 overflow-hidden">
-            <div className="flex items-center gap-1 bg-slate-950/70 border border-slate-800 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg shrink-0">
-              <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" />
-              <span className="font-mono tabular-nums text-slate-200 text-[11px] sm:text-sm font-bold">
-                {formatTime(elapsedSeconds)}
-              </span>
-            </div>
+          {/* Left: Fullscreen New Game (getrennt von Vollbild-Beenden) + Mode info */}
+          <div className="min-w-0 flex items-center justify-start gap-1.5 sm:gap-2 overflow-hidden">
+            {isFullscreen && onNewGame && (
+              <button
+                onClick={onNewGame}
+                title="Neues Spiel starten"
+                aria-label="Neues Spiel starten"
+                className="p-2 sm:p-2.5 text-slate-200 hover:text-white bg-slate-800/95 hover:bg-slate-700 border border-slate-600 rounded-lg transition-colors shrink-0 shadow-sm active:scale-95"
+              >
+                <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
+              </button>
+            )}
 
             <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-400 truncate">
               {isDaily ? (
@@ -119,45 +120,29 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             </div>
           </div>
 
-          {/* Right: Remaining attempts badge + Fullscreen quick actions when Header is hidden */}
-          <div className="min-w-0 flex items-center justify-end gap-1 sm:gap-1.5 overflow-hidden">
-            <span
-              className={`text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded border shrink-0 whitespace-nowrap ${
-                remainingAttempts <= 3 && !isFinished
-                  ? 'bg-rose-950/70 border-rose-500/80 text-rose-300 animate-pulse'
-                  : 'bg-slate-950/70 border-slate-800 text-slate-300'
-              }`}
-            >
-              {isFinished ? (
-                <>
-                  <span className="sm:hidden">{status === 'WON' ? 'Sieg!' : 'Ende'}</span>
-                  <span className="hidden sm:inline">{status === 'WON' ? 'Geknackt!' : 'Beendet'}</span>
-                </>
-              ) : (
-                <>
-                  {remainingAttempts}/{maxAttempts}
-                  <span className="hidden sm:inline"> übrig</span>
-                </>
-              )}
-            </span>
-
-            {isFullscreen && onNewGame && (
-              <button
-                onClick={onNewGame}
-                title="Neues Spiel starten"
-                className="p-1 text-emerald-400 hover:text-white bg-slate-800/90 hover:bg-slate-700 border border-slate-700 rounded transition-colors shrink-0"
+          {/* Right: Status bei Spielende + Fullscreen Exit Button (klar getrennt von Neustart) */}
+          <div className="min-w-0 flex items-center justify-end gap-1.5 sm:gap-2 overflow-hidden">
+            {isFinished && (
+              <span
+                className={`text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded border shrink-0 whitespace-nowrap ${
+                  status === 'WON'
+                    ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-300'
+                    : 'bg-rose-950/70 border-rose-500/70 text-rose-300'
+                }`}
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
+                <span className="sm:hidden">{status === 'WON' ? 'Sieg!' : 'Ende'}</span>
+                <span className="hidden sm:inline">{status === 'WON' ? 'Geknackt!' : 'Beendet'}</span>
+              </span>
             )}
 
             {isFullscreen && onToggleFullscreen && (
               <button
                 onClick={onToggleFullscreen}
                 title="Vollbild beenden"
-                className="p-1 text-emerald-300 hover:text-white bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/50 rounded transition-colors shrink-0"
+                aria-label="Vollbild beenden"
+                className="p-2 sm:p-2.5 text-emerald-300 hover:text-white bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/60 rounded-lg transition-colors shrink-0 shadow-sm active:scale-95"
               >
-                <Minimize2 className="w-3.5 h-3.5" />
+                <Minimize2 className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             )}
           </div>
@@ -171,7 +156,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           className={`grid items-center text-slate-400 border-b border-black font-medium shrink-0 overflow-hidden ${
             compactLandscape
               ? 'grid-cols-[minmax(88px,1fr)_auto_minmax(88px,1fr)] gap-1 px-1.5 pb-0.5 text-[10px]'
-              : 'grid-cols-[66px_1fr_66px] sm:grid-cols-[minmax(112px,1fr)_auto_minmax(112px,1fr)] md:grid-cols-[minmax(76px,1fr)_auto_minmax(232px,1fr)] lg:grid-cols-[minmax(240px,1fr)_auto_minmax(240px,1fr)] xl:grid-cols-[minmax(330px,1fr)_auto_minmax(330px,1fr)] gap-1 md:gap-1.5 lg:gap-2 px-1 sm:px-2.5 lg:px-3 pb-0.5 sm:pb-1 text-[10px] sm:text-xs md:text-sm'
+              : 'grid-cols-[46px_1fr_68px] sm:grid-cols-[minmax(112px,1fr)_auto_minmax(112px,1fr)] md:grid-cols-[minmax(76px,1fr)_auto_minmax(232px,1fr)] lg:grid-cols-[minmax(240px,1fr)_auto_minmax(240px,1fr)] xl:grid-cols-[minmax(330px,1fr)_auto_minmax(330px,1fr)] gap-1 md:gap-1.5 lg:gap-2 px-1 sm:px-2.5 lg:px-3 pb-1 mb-0.5 sm:mb-0 text-[10px] sm:text-xs md:text-sm'
           }`}
         >
           <div className="min-w-0 flex items-center justify-start overflow-hidden">
@@ -200,16 +185,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             </span>
           </div>
 
-          <div className="min-w-0 flex items-center justify-end gap-1 md:gap-1.5 lg:gap-2 overflow-hidden">
+          <div className="min-w-0 flex items-center justify-end gap-0.5 sm:gap-1 md:gap-1.5 lg:gap-2 overflow-hidden">
             {!compactLandscape && (
               <span className="text-slate-400 font-medium hidden xl:inline text-xs">Legende:</span>
             )}
             <span
               title="E = Exakt: Richtige Zahl an der exakt richtigen Position"
-              className={`inline-flex items-center gap-0.5 md:gap-1 font-bold text-emerald-300 bg-emerald-950/90 border border-emerald-500/50 rounded shadow-sm shrink-0 ${
+              className={`inline-flex items-center gap-0.5 md:gap-1 font-bold text-emerald-300 bg-emerald-950/90 border border-emerald-500/50 rounded shadow-sm shrink-0 leading-none ${
                 compactLandscape
-                  ? 'px-1.5 py-0 text-[10px]'
-                  : 'px-1.5 md:px-2 py-0.5 text-[10px] md:text-xs lg:text-sm'
+                  ? 'px-1.5 py-0.5 text-[10px]'
+                  : 'px-1 sm:px-1.5 md:px-2 py-[2px] sm:py-0.5 text-[9px] sm:text-[10px] md:text-xs lg:text-sm'
               }`}
             >
               <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-emerald-400 shrink-0" />
@@ -224,10 +209,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             </span>
             <span
               title="Z = Zahl: Richtige Zahl im Code, aber noch an falscher Stelle"
-              className={`inline-flex items-center gap-0.5 md:gap-1 font-bold text-amber-300 bg-amber-950/90 border border-amber-500/50 rounded shadow-sm shrink-0 ${
+              className={`inline-flex items-center gap-0.5 md:gap-1 font-bold text-amber-300 bg-amber-950/90 border border-amber-500/50 rounded shadow-sm shrink-0 leading-none ${
                 compactLandscape
-                  ? 'px-1.5 py-0 text-[10px]'
-                  : 'px-1.5 md:px-2 py-0.5 text-[10px] md:text-xs lg:text-sm'
+                  ? 'px-1.5 py-0.5 text-[10px]'
+                  : 'px-1 sm:px-1.5 md:px-2 py-[2px] sm:py-0.5 text-[9px] sm:text-[10px] md:text-xs lg:text-sm'
               }`}
             >
               <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-amber-400 shrink-0" />
@@ -257,7 +242,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
             const digitTextClass = compactLandscape
               ? 'text-[clamp(1.05rem,5vh,1.65rem)]'
-              : 'text-[clamp(1.1rem,3.3vh,1.9rem)] sm:text-[clamp(1.5rem,4.4vh,2.85rem)]';
+              : isFullscreen
+              ? 'text-[clamp(1.3rem,4dvh,2.25rem)] sm:text-[clamp(1.5rem,4.4vh,2.85rem)]'
+              : 'text-[clamp(1.15rem,3.5dvh,2rem)] sm:text-[clamp(1.5rem,4.4vh,2.85rem)]';
 
             return (
               <div
@@ -265,7 +252,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 className={`grid items-center h-full min-h-0 rounded sm:rounded-md border transition-all overflow-hidden ${
                   compactLandscape
                     ? 'grid-cols-[minmax(88px,1fr)_auto_minmax(88px,1fr)] gap-1 px-1.5'
-                    : 'grid-cols-[66px_1fr_66px] sm:grid-cols-[minmax(112px,1fr)_auto_minmax(112px,1fr)] md:grid-cols-[minmax(76px,1fr)_auto_minmax(232px,1fr)] lg:grid-cols-[minmax(240px,1fr)_auto_minmax(240px,1fr)] xl:grid-cols-[minmax(330px,1fr)_auto_minmax(330px,1fr)] gap-1 md:gap-1.5 lg:gap-2 px-1 sm:px-2.5 lg:px-3.5'
+                    : 'grid-cols-[46px_1fr_68px] sm:grid-cols-[minmax(112px,1fr)_auto_minmax(112px,1fr)] md:grid-cols-[minmax(76px,1fr)_auto_minmax(232px,1fr)] lg:grid-cols-[minmax(240px,1fr)_auto_minmax(240px,1fr)] xl:grid-cols-[minmax(330px,1fr)_auto_minmax(330px,1fr)] gap-1 md:gap-1.5 lg:gap-2 px-1 sm:px-2.5 lg:px-3.5'
                 } ${
                   isCurrentRow
                     ? 'bg-slate-800/95 border-emerald-500/80 shadow-sm shadow-emerald-500/20'
@@ -274,10 +261,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     : 'bg-slate-950/80 border-slate-900'
                 }`}
               >
-                {/* Left Column: Row Number (#01 bis #10) */}
+                {/* Left Column: Row Number (01 bis 10) */}
                 <div className="min-w-0 flex items-center justify-start gap-1.5 sm:gap-2.5 pl-0.5 overflow-hidden">
                   <span
-                    className={`font-mono font-extrabold rounded border shadow-sm transition-all shrink-0 ${
+                    className={`font-mono font-extrabold rounded border shadow-sm transition-all shrink-0 tabular-nums ${
                       compactLandscape
                         ? 'text-[11px] px-1.5 py-0'
                         : 'text-xs sm:text-base md:text-lg px-1.5 sm:px-2.5 py-0.5'
@@ -289,7 +276,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         : 'bg-sky-950/80 border-sky-500/80 text-sky-300 font-black shadow-sm'
                     }`}
                   >
-                    #{String(rowIdx + 1).padStart(2, '0')}
+                    {String(rowIdx + 1).padStart(2, '0')}
                   </span>
                   {!compactLandscape && (
                     <span
@@ -306,19 +293,19 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   )}
                 </div>
 
-                {/* Center Column: Digits Container - Exakt zentriert & überlappungsfrei ohne Abschneiden äußerer Ränder */}
+                {/* Center Column: Digits Container - Exakt zentriert & groß dargestellt */}
                 <div className="min-w-0 h-full min-h-0 flex items-center justify-center">
                   <div
                     className={`flex items-center justify-center h-full min-h-0 bg-black/95 rounded border border-black shadow-inner ${
                       compactLandscape
                         ? 'gap-2 px-2.5 py-[1px]'
-                        : 'w-auto sm:min-w-[240px] md:min-w-[260px] lg:min-w-[400px] xl:min-w-[480px] gap-1.5 sm:gap-2.5 md:gap-2 lg:gap-4 xl:gap-6 px-2 sm:px-3.5 md:px-2.5 lg:px-6 xl:px-10 py-[3px] lg:py-[2px]'
+                        : 'w-auto sm:min-w-[240px] md:min-w-[260px] lg:min-w-[400px] xl:min-w-[480px] gap-1.5 sm:gap-2.5 md:gap-2 lg:gap-4 xl:gap-6 px-1.5 sm:px-3.5 md:px-2.5 lg:px-6 xl:px-10 py-[2px] sm:py-[3px] lg:py-[2px]'
                     }`}
                   >
                     {Array.from({ length: codeLength }).map((_, slotIdx) => {
                       const slotSizeClass = compactLandscape
                         ? 'h-full max-h-[34px]'
-                        : 'h-full max-h-[min(calc((100vw-216px)/4),46px)] max-w-[min(calc((100vw-216px)/4),46px)] sm:max-h-[52px] sm:max-w-none md:max-h-[56px] lg:max-h-[72px]';
+                        : 'h-full max-h-[min(calc((100vw_-_184px)_/_4),56px)] max-w-[min(calc((100vw_-_184px)_/_4),56px)] sm:max-h-[52px] sm:max-w-none md:max-h-[56px] lg:max-h-[72px]';
 
                       if (isPast && completedAttempt) {
                         const val = completedAttempt.guess[slotIdx];
@@ -374,18 +361,18 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   </div>
                 </div>
 
-                {/* Right Column: Evaluation Feedback Section - Große Punkte & klare E/Z-Angaben auf Handy & Tablet */}
-                <div className="min-w-0 flex items-center justify-end overflow-hidden">
+                {/* Right Column: Evaluation Feedback Section - Höhen-responsiv ohne Abschneiden auf Mobile, groß auf Tablet/Desktop */}
+                <div className="min-w-0 h-full min-h-0 flex items-center justify-end overflow-hidden">
                   {isPast && completedAttempt ? (
                     <div
                       className={
                         compactLandscape
                           ? 'flex items-center justify-end gap-1.5'
-                          : 'flex flex-col md:flex-row items-end md:items-center justify-center md:justify-end gap-1 sm:gap-1.5 md:gap-1.5 lg:gap-2.5'
+                          : 'h-full min-h-0 flex flex-col md:flex-row items-end md:items-center justify-center md:justify-end gap-[1px] sm:gap-0.5 md:gap-1.5 lg:gap-2.5'
                       }
                     >
                       {/* Peg indicators */}
-                      <div className={`flex items-center shrink-0 ${compactLandscape ? 'gap-0.5' : 'gap-[3px] sm:gap-1.5 md:gap-1 lg:gap-1.5'}`}>
+                      <div className={`flex items-center shrink-0 ${compactLandscape ? 'gap-0.5' : 'gap-[2px] sm:gap-1.5 md:gap-1 lg:gap-1.5'}`}>
                         {/* Exact match dots (Emerald) */}
                         {Array.from({ length: completedAttempt.evaluation.exact }).map((_, i) => (
                           <div
@@ -394,7 +381,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             className={`rounded-full bg-emerald-400 border border-emerald-200 ${
                               compactLandscape
                                 ? 'w-2 h-2 shadow-sm shadow-emerald-400/50'
-                                : 'w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-[clamp(24px,3.2vh,34px)] md:h-[clamp(24px,3.2vh,34px)] sm:shadow-sm sm:shadow-emerald-400/50'
+                                : 'w-[clamp(8px,calc(3.2dvh_-_9px),15px)] h-[clamp(8px,calc(3.2dvh_-_9px),15px)] sm:w-[clamp(14px,2.4dvh,22px)] sm:h-[clamp(14px,2.4dvh,22px)] md:w-[clamp(24px,3.2vh,34px)] md:h-[clamp(24px,3.2vh,34px)] sm:shadow-sm sm:shadow-emerald-400/50'
                             }`}
                           />
                         ))}
@@ -406,7 +393,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             className={`rounded-full bg-amber-400 border border-amber-200 ${
                               compactLandscape
                                 ? 'w-2 h-2 shadow-sm shadow-amber-400/50'
-                                : 'w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-[clamp(24px,3.2vh,34px)] md:h-[clamp(24px,3.2vh,34px)] sm:shadow-sm sm:shadow-amber-400/50'
+                                : 'w-[clamp(8px,calc(3.2dvh_-_9px),15px)] h-[clamp(8px,calc(3.2dvh_-_9px),15px)] sm:w-[clamp(14px,2.4dvh,22px)] sm:h-[clamp(14px,2.4dvh,22px)] md:w-[clamp(24px,3.2vh,34px)] md:h-[clamp(24px,3.2vh,34px)] sm:shadow-sm sm:shadow-amber-400/50'
                             }`}
                           />
                         ))}
@@ -418,7 +405,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             key={`miss-${rowIdx}-${i}`}
                             title="Kein Treffer: Ziffer kommt an verbleibenden Stellen nicht vor"
                             className={`rounded-full bg-slate-800 border border-slate-700/60 ${
-                              compactLandscape ? 'w-2 h-2' : 'w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-[clamp(24px,3.2vh,34px)] md:h-[clamp(24px,3.2vh,34px)]'
+                              compactLandscape
+                                ? 'w-2 h-2'
+                                : 'w-[clamp(8px,calc(3.2dvh_-_9px),15px)] h-[clamp(8px,calc(3.2dvh_-_9px),15px)] sm:w-[clamp(14px,2.4dvh,22px)] sm:h-[clamp(14px,2.4dvh,22px)] md:w-[clamp(24px,3.2vh,34px)] md:h-[clamp(24px,3.2vh,34px)]'
                             }`}
                           />
                         ))}
@@ -427,14 +416,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       {/* Auswertungs-Badges mit klarer Beschriftung */}
                       <div
                         className={`flex items-center font-mono font-extrabold shrink-0 ${
-                          compactLandscape ? 'gap-0.5 text-[10px]' : 'gap-0.5 sm:gap-1 lg:gap-1.5 text-xs sm:text-base md:text-lg'
+                          compactLandscape
+                            ? 'gap-0.5 text-[10px]'
+                            : 'gap-0.5 sm:gap-1 lg:gap-1.5 text-[clamp(8px,calc(1.9dvh_-_2px),12px)] sm:text-[clamp(11px,1.7dvh,15px)] md:text-lg'
                         }`}
                       >
                         {completedAttempt.evaluation.exact > 0 && (
                           <span
                             title="Exakt (E): Zahl & Position stimmen überein"
                             className={`inline-flex items-center gap-0.5 lg:gap-1 bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 rounded shadow-sm leading-none ${
-                              compactLandscape ? 'px-1 py-[2px]' : 'px-1.5 md:px-2 py-[3px] md:py-1.5'
+                              compactLandscape ? 'px-1 py-[2px]' : 'px-1 sm:px-1.5 md:px-2 py-[1px] sm:py-[2px] md:py-1.5'
                             }`}
                           >
                             {!compactLandscape && (
@@ -450,7 +441,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                           <span
                             title="Zahl (Z): Zahl ist im Code, Position ist aber falsch"
                             className={`inline-flex items-center gap-0.5 lg:gap-1 bg-amber-950/90 border border-amber-500/60 text-amber-300 rounded shadow-sm leading-none ${
-                              compactLandscape ? 'px-1 py-[2px]' : 'px-1.5 md:px-2 py-[3px] md:py-1.5'
+                              compactLandscape ? 'px-1 py-[2px]' : 'px-1 sm:px-1.5 md:px-2 py-[1px] sm:py-[2px] md:py-1.5'
                             }`}
                           >
                             {!compactLandscape && (
@@ -465,7 +456,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         {completedAttempt.evaluation.exact === 0 && completedAttempt.evaluation.numberOnly === 0 && (
                           <span
                             className={`text-slate-400 font-sans font-semibold rounded bg-slate-950 border border-slate-800 leading-none ${
-                              compactLandscape ? 'text-[10px] px-1 py-[2px]' : 'text-xs sm:text-sm md:text-base px-2 py-[3px] md:py-1.5'
+                              compactLandscape
+                                ? 'text-[10px] px-1 py-[2px]'
+                                : 'text-[clamp(8px,calc(1.9dvh_-_2px),12px)] sm:text-sm md:text-base px-1.5 sm:px-2 py-[1px] sm:py-[2px] md:py-1.5'
                             }`}
                           >
                             0

@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { GameStatus, GuessAttempt, DigitMark } from './types/game';
-import { generateSecretCode, evaluateGuess, getModeConfig, DIGIT_COLORS, formatTime } from './utils/gameLogic';
+import { generateSecretCode, evaluateGuess, getModeConfig, DIGIT_COLORS } from './utils/gameLogic';
 import {
   Volume2,
   VolumeX,
@@ -13,7 +13,6 @@ import {
   RotateCcw,
   Maximize2,
   Minimize2,
-  Clock,
   Lock,
   Unlock,
   X,
@@ -44,7 +43,6 @@ export default function App() {
   const [currentGuess, setCurrentGuess] = useState<(number | null)[]>([null, null, null, null]);
   const [currentSlotIndex, setCurrentSlotIndex] = useState<number>(0);
   const [status, setStatus] = useState<GameStatus>('PLAYING');
-  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
 
   // Scratchpad & Deduction Marks
   const [digitMarks, setDigitMarks] = useState<Record<number, DigitMark>>({});
@@ -70,8 +68,7 @@ export default function App() {
         window.matchMedia('(display-mode: standalone)').matches ||
         window.matchMedia('(display-mode: fullscreen)').matches ||
         Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
-      if (isStandalone) return false;
-      return sessionStorage.getItem('codebreaker_fs_hint_dismissed') !== '1';
+      return !isStandalone;
     } catch {
       return true;
     }
@@ -79,15 +76,7 @@ export default function App() {
 
   const dismissFullscreenHint = useCallback(() => {
     setShowFullscreenHint(false);
-    try {
-      sessionStorage.setItem('codebreaker_fs_hint_dismissed', '1');
-    } catch {
-      // Ignore storage errors
-    }
   }, []);
-
-  // Timer Ref
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Reactive mobile landscape orientation listener
   useEffect(() => {
@@ -179,7 +168,6 @@ export default function App() {
     setCurrentGuess(new Array(4).fill(null));
     setCurrentSlotIndex(0);
     setStatus('PLAYING');
-    setElapsedSeconds(0);
     setDigitMarks({});
     setSecretCode(generateSecretCode(4));
   }, []);
@@ -191,24 +179,6 @@ export default function App() {
     setAudioEnabled(next);
     if (next) playDigitTone(5);
   };
-
-  // Timer effect
-  useEffect(() => {
-    if (status === 'PLAYING') {
-      timerRef.current = setInterval(() => {
-        setElapsedSeconds((prev) => prev + 1);
-      }, 1000);
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-    };
-  }, [status]);
 
   // Digit Input Handler - Enforces distinct digits (no number may appear twice in the guess)
   const handleDigitInput = useCallback((digit: number) => {
@@ -348,7 +318,6 @@ export default function App() {
   const isReadyToSubmit = currentGuess.every((v) => v !== null);
 
   const isFinished = status !== 'PLAYING';
-  const remainingAttempts = Math.max(0, modeConfig.maxAttempts - guesses.length);
 
   return (
     <div className="fixed inset-0 h-[100dvh] w-[100dvw] safe-fullscreen overflow-hidden bg-[#090d16] text-slate-100 flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -379,60 +348,47 @@ export default function App() {
               currentSlotIndex={currentSlotIndex}
               onSelectSlot={(idx) => setCurrentSlotIndex(idx)}
               status={status}
-              elapsedSeconds={elapsedSeconds}
               isDaily={false}
               compactLandscape={true}
             />
           </div>
 
           {/* Rechts: Kompaktes Side-Dock (Steuerung, Zielcode, 2x5 Ziffernblock - 0 Überlappung) */}
-          <aside className="w-[244px] shrink-0 h-full bg-slate-900/85 border border-slate-800 rounded-lg p-1.5 flex flex-col justify-between gap-1 overflow-hidden">
-            {/* Oberer Steuerblock: Zeile 1 Timer & Versuche, Zeile 2 Gleichmäßige Icon-Leiste */}
-            <div className="flex flex-col gap-1 shrink-0">
-              <div className="flex items-center justify-between gap-1 px-0.5">
-                <span className="flex items-center gap-1 font-mono font-bold text-xs text-slate-200 tabular-nums">
-                  <Clock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  {formatTime(elapsedSeconds)}
-                </span>
-                <span
-                  className={`font-mono font-bold px-2 py-0.5 rounded border text-[11px] shrink-0 ${
-                    remainingAttempts <= 3 && !isFinished
-                      ? 'bg-rose-950/70 border-rose-500/80 text-rose-300'
-                      : 'bg-slate-950 border-slate-700 text-slate-300'
-                  }`}
+          <aside className="w-[244px] shrink-0 h-full bg-slate-900/85 border border-slate-800 rounded-lg p-1.5 flex flex-col justify-between gap-1.5 overflow-hidden">
+            {/* Oberer Steuerblock: Gleichmäßige Icon-Leiste */}
+            <div className="shrink-0">
+              <div className="grid grid-cols-4 gap-1.5">
+                <button
+                  onClick={initGame}
+                  title="Neues Spiel starten"
+                  aria-label="Neues Spiel starten"
+                  className="h-8 flex items-center justify-center text-amber-400 hover:text-white rounded-md bg-slate-800/95 border border-slate-600 hover:bg-slate-700 active:scale-95 transition-all"
                 >
-                  {isFinished ? (status === 'WON' ? 'Sieg!' : 'Ende') : `${remainingAttempts}/${modeConfig.maxAttempts} übrig`}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-4 gap-1">
+                  <RotateCcw className="w-4 h-4" />
+                </button>
                 <button
                   onClick={handleToggleSound}
                   title={soundOn ? 'Ton aus' : 'Ton an'}
-                  className="h-7 flex items-center justify-center text-slate-300 hover:text-white rounded bg-slate-950/80 border border-slate-800 hover:bg-slate-800"
+                  aria-label={soundOn ? 'Ton aus' : 'Ton an'}
+                  className="h-8 flex items-center justify-center text-slate-300 hover:text-white rounded-md bg-slate-950/80 border border-slate-800 hover:bg-slate-800 active:scale-95 transition-all"
                 >
                   {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
                 </button>
                 <button
                   onClick={() => setShowRulesModal(true)}
                   title="Spielregeln"
-                  className="h-7 flex items-center justify-center text-slate-300 hover:text-white rounded bg-slate-950/80 border border-slate-800 hover:bg-slate-800"
+                  aria-label="Spielregeln"
+                  className="h-8 flex items-center justify-center text-slate-300 hover:text-white rounded-md bg-slate-950/80 border border-slate-800 hover:bg-slate-800 active:scale-95 transition-all"
                 >
                   <HelpCircle className="w-4 h-4" />
                 </button>
                 <button
                   onClick={toggleFullscreen}
                   title={isFullscreen ? 'Vollbild beenden' : 'Vollbild aktivieren'}
-                  className="h-7 flex items-center justify-center text-emerald-400 hover:text-white rounded bg-slate-800/90 border border-slate-700"
+                  aria-label={isFullscreen ? 'Vollbild beenden' : 'Vollbild aktivieren'}
+                  className="h-8 flex items-center justify-center text-emerald-300 hover:text-white rounded-md bg-emerald-950/90 border border-emerald-500/60 hover:bg-emerald-900 active:scale-95 transition-all"
                 >
                   {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-                </button>
-                <button
-                  onClick={initGame}
-                  title="Neustart"
-                  className="h-7 flex items-center justify-center text-emerald-400 hover:text-white rounded bg-slate-800/90 border border-slate-700"
-                >
-                  <RotateCcw className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -497,7 +453,6 @@ export default function App() {
               currentSlotIndex={currentSlotIndex}
               onSelectSlot={(idx) => setCurrentSlotIndex(idx)}
               status={status}
-              elapsedSeconds={elapsedSeconds}
               isDaily={false}
               isFullscreen={isFullscreen}
               onToggleFullscreen={toggleFullscreen}
@@ -518,6 +473,7 @@ export default function App() {
                 digitMarks={digitMarks}
                 disabled={status !== 'PLAYING'}
                 currentGuess={currentGuess}
+                compactMobile={isFullscreen}
               />
             </div>
 
@@ -608,7 +564,6 @@ export default function App() {
         secretCode={secretCode}
         attempts={guesses.length}
         maxAttempts={modeConfig.maxAttempts}
-        elapsedSeconds={elapsedSeconds}
         onNewGame={initGame}
       />
     </div>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { GameStatus } from '../types/game';
-import { DIGIT_COLORS, formatTime } from '../utils/gameLogic';
-import { CheckCircle2, RotateCcw, X, XCircle, Clock, Target, Share2 } from 'lucide-react';
+import { DIGIT_COLORS } from '../utils/gameLogic';
+import { CheckCircle2, RotateCcw, X, XCircle, Target, Share2 } from 'lucide-react';
 
 interface GameOverModalProps {
   isOpen: boolean;
@@ -11,7 +11,6 @@ interface GameOverModalProps {
   secretCode: number[];
   attempts: number;
   maxAttempts: number;
-  elapsedSeconds: number;
   onNewGame: () => void;
 }
 
@@ -23,7 +22,6 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   secretCode,
   attempts,
   maxAttempts,
-  elapsedSeconds,
   onNewGame,
 }) => {
   const [copied, setCopied] = useState(false);
@@ -52,7 +50,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
   const handleShare = () => {
     const text = isWon
-      ? `🔐 Codebreaker Pro: Code geknackt in ${attempts}/${maxAttempts} Versuchen (${formatTime(elapsedSeconds)})!`
+      ? `🔐 Codebreaker Pro: Code geknackt in ${attempts}/${maxAttempts} Versuchen!`
       : `🔐 Codebreaker Pro: Knappe Niederlage nach ${maxAttempts} Versuchen!`;
     navigator.clipboard.writeText(text).catch(() => {});
     setCopied(true);
@@ -119,23 +117,14 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
             {/* Rechte Spalte: Ergebnis-Werte + Aktionen */}
             <div className="flex flex-col justify-center gap-2.5 pr-4">
-              <div className="w-full grid grid-cols-2 gap-2 text-xs">
-                <div className="bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-2 flex flex-col items-center gap-0.5">
-                  <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                    <Target className="w-3 h-3 text-emerald-400 shrink-0" />
+              <div className="w-full text-xs">
+                <div className="bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                  <span className="text-xs text-slate-400 flex items-center gap-1.5 font-medium">
+                    <Target className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     Versuche
                   </span>
-                  <span className="font-mono font-bold text-white tabular-nums">
-                    {isWon ? `${attempts}/${maxAttempts}` : `${maxAttempts} Max`}
-                  </span>
-                </div>
-                <div className="bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-2 flex flex-col items-center gap-0.5">
-                  <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-cyan-400 shrink-0" />
-                    Zeit
-                  </span>
-                  <span className="font-mono font-bold text-white tabular-nums">
-                    {formatTime(elapsedSeconds)}
+                  <span className="font-mono font-bold text-white text-sm tabular-nums">
+                    {isWon ? `${attempts} von ${maxAttempts}` : `${maxAttempts} (Limit)`}
                   </span>
                 </div>
               </div>
@@ -228,25 +217,15 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           </div>
         </div>
 
-        {/* Result Summary Grid */}
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 text-xs">
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 sm:p-3 flex flex-col items-center">
-            <span className="text-slate-400 flex items-center gap-1 font-medium">
-              <Target className="w-3.5 h-3.5 text-emerald-400" />
-              Versuche
+        {/* Result Summary */}
+        <div className="text-xs">
+          <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 sm:py-3 flex items-center justify-between">
+            <span className="text-slate-400 flex items-center gap-1.5 font-medium">
+              <Target className="w-4 h-4 text-emerald-400" />
+              Benötigte Versuche
             </span>
-            <span className="font-mono text-base font-bold text-white mt-1 tabular-nums">
+            <span className="font-mono text-base font-bold text-white tabular-nums">
               {isWon ? `${attempts} von ${maxAttempts}` : `${maxAttempts} (Limit)`}
-            </span>
-          </div>
-
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 sm:p-3 flex flex-col items-center">
-            <span className="text-slate-400 flex items-center gap-1 font-medium">
-              <Clock className="w-3.5 h-3.5 text-cyan-400" />
-              Benötigte Zeit
-            </span>
-            <span className="font-mono text-base font-bold text-white mt-1 tabular-nums">
-              {formatTime(elapsedSeconds)}
             </span>
           </div>
         </div>
